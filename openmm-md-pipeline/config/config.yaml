@@ -1,0 +1,91 @@
+# ============================================================
+#  OpenMM MD Pipeline — Main Configuration
+#  Edit this file and run:
+#    bash scripts/run_pipeline.sh config/config.yaml
+# ============================================================
+
+project:
+  name:        MD_Project_001
+  directory:   ./output
+  description: "Protein-ligand molecular dynamics simulation"
+
+# ── Input files ──────────────────────────────────────────────
+files:
+  protein:    input/protein.pdb    # cleaned, protonated PDB
+  ligand:     input/ligand.mol2    # ligand (mol2 / sdf / pdb)
+  has_ligand: true                 # set false for apo protein
+
+# ── Ligand parametrization ───────────────────────────────────
+ligand_parametrization:
+  force_field:   gaff2   # gaff | gaff2
+  charge_method: bcc     # bcc (AM1-BCC) | resp | gas | mul
+  net_charge:    0       # integer net charge
+  multiplicity:  1       # spin multiplicity (1=singlet)
+  residue_name:  LIG     # 3-4 character residue name
+  ph:            7.4     # pH for protonation state
+
+# ── System preparation (tLEaP) ───────────────────────────────
+system_preparation:
+  water_model:         tip3p      # tip3p | tip4pew | spce | opc
+  box_type:            octahedral # octahedral | cubic | rectangular
+  box_padding:         10.0       # minimum distance to box wall (Å)
+  salt_concentration:  0.15       # molar (0.15 = physiological)
+  positive_ion:        Na+        # Na+ | K+ | Mg2+ | Ca2+
+  negative_ion:        Cl-        # Cl- | Br- | F-
+  protein_force_field: ff14SB     # ff14SB | ff19SB | ff03.r1
+
+# ── MD parameters ─────────────────────────────────────────────
+md_parameters:
+  temperature:      300    # Kelvin
+  pressure:         1.0    # bar (for NPT)
+  friction:         1.0    # Langevin friction coefficient (1/ps)
+  timestep:         2      # femtoseconds (2 fs with HBonds)
+  nonbonded_method: PME    # PME | NoCutoff | CutoffPeriodic | LJPME
+  nonbonded_cutoff: 1.0    # nm
+  constraints:      HBonds # HBonds | AllBonds | HAngles | None
+  rigid_water:      true
+  hmr:              true   # hydrogen mass repartitioning (1.5 amu)
+  dispersion_correction: true
+
+# ── Compute platform ──────────────────────────────────────────
+platform:
+  name:      CUDA    # CUDA | OpenCL | CPU | Reference
+  precision: mixed   # mixed | single | double
+
+# ── Energy minimization ───────────────────────────────────────
+minimization:
+  enabled:        true
+  max_iterations: 5000  # 0 = run until tolerance is met
+  tolerance:      10    # kJ/mol/nm
+
+# ── NVT equilibration ─────────────────────────────────────────
+nvt_equilibration:
+  duration:        100   # numeric value
+  unit:            ps    # ps | ns
+  report_interval: 1000  # steps between log entries
+  log_file:        equil.log
+
+# ── NPT production run ────────────────────────────────────────
+npt_production:
+  duration:              1      # numeric value
+  unit:                  ns     # ns | ps
+  barostat_frequency:    25     # MC barostat move interval (steps)
+  log_interval:          1000   # steps between log entries
+  trajectory_interval:   1000   # steps between trajectory frames
+  trajectory_format:     dcd    # dcd | xtc | nc
+  log_file:              production.log
+  progress_print:        100000 # steps between stdout progress updates
+  checkpoints_enabled:   true
+  checkpoint_interval:   500000 # steps between checkpoint saves (≈1 ns)
+
+# ── Analysis ──────────────────────────────────────────────────
+analysis:
+  rmsd:               true    # RMSD of protein Cα + ligand
+  rmsf:               true    # per-residue RMSF
+  energy:             true    # PE, temperature, volume, density
+  radius_of_gyration: false   # protein compactness
+  pca:                false   # principal component analysis
+  hbonds:             false   # hydrogen bond count
+  sasa:               false   # solvent accessible surface area
+  plot_dpi:           300     # output plot resolution
+  plot_format:        png     # png | pdf | svg

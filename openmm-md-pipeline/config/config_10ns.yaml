@@ -1,0 +1,81 @@
+# ============================================================
+#  Example config for a 10 ns production run
+#  bash scripts/run_pipeline.sh config/config_10ns.yaml
+# ============================================================
+
+project:
+  name:      MD_Project_10ns
+  directory: ./output_10ns
+  description: "10 ns protein-ligand MD simulation"
+
+files:
+  protein:    input/protein.pdb
+  ligand:     input/ligand.mol2
+  has_ligand: true
+
+ligand_parametrization:
+  force_field:   gaff2
+  charge_method: bcc
+  net_charge:    0
+  multiplicity:  1
+  residue_name:  LIG
+  ph:            7.4
+
+system_preparation:
+  water_model:         tip3p
+  box_type:            octahedral
+  box_padding:         12.0       # slightly larger for long runs
+  salt_concentration:  0.15
+  positive_ion:        Na+
+  negative_ion:        Cl-
+  protein_force_field: ff14SB
+
+md_parameters:
+  temperature:      300
+  pressure:         1.0
+  friction:         1.0
+  timestep:         2
+  nonbonded_method: PME
+  nonbonded_cutoff: 1.0
+  constraints:      HBonds
+  rigid_water:      true
+  hmr:              true
+  dispersion_correction: true
+
+platform:
+  name:      CUDA
+  precision: mixed
+
+minimization:
+  enabled:        true
+  max_iterations: 5000
+  tolerance:      10
+
+nvt_equilibration:
+  duration:        200    # longer equilibration for 10 ns
+  unit:            ps
+  report_interval: 1000
+  log_file:        equil_10ns.log
+
+npt_production:
+  duration:              10       # 10 ns production
+  unit:                  ns
+  barostat_frequency:    25
+  log_interval:          10000   # less frequent logging for long runs
+  trajectory_interval:   10000   # save trajectory every 10k steps (~20 ps)
+  trajectory_format:     dcd
+  log_file:              production_10ns.log
+  progress_print:        100000
+  checkpoints_enabled:   true
+  checkpoint_interval:   500000  # checkpoint every 1 ns
+
+analysis:
+  rmsd:               true
+  rmsf:               true
+  energy:             true
+  radius_of_gyration: true
+  pca:                true     # enable PCA for longer runs
+  hbonds:             false
+  sasa:               false
+  plot_dpi:           300
+  plot_format:        png

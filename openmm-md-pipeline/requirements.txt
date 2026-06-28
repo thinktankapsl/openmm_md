@@ -1,0 +1,43 @@
+# ============================================================
+# OpenMM MD Pipeline – pip requirements
+# Install: pip install -r requirements.txt
+#
+# NOTE: OpenMM, AmberTools, and OpenBabel are best installed
+# via conda (see environment.yaml). The packages below are
+# the pure-pip dependencies that supplement the conda install.
+# ============================================================
+
+# Core MD (pip fallback — conda preferred)
+# openmm>=8.0
+
+# Trajectory analysis
+mdtraj>=1.9.7
+
+# Numerics & data
+numpy>=1.24
+pandas>=2.0
+scipy>=1.11
+
+# Plotting
+matplotlib>=3.7
+seaborn>=0.12
+
+# Config & CLI
+pyyaml>=6.0
+click>=8.1
+rich>=13.0           # pretty terminal output
+
+# Machine learning
+scikit-learn>=1.3
+
+# Structure / parameter utilities
+parmed>=4.0
+
+# Notebook support
+jupyter>=1.0
+ipywidgets>=8.0
+tqdm>=4.65
+
+# Testing
+pytest>=7.4
+pytest-cov>=4.1
